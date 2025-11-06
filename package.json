@@ -48,8 +48,7 @@
           "target": "portable",
           "arch": ["x64"]
         }
-      ],
-      "icon": "assets/icon.ico"
+      ]
     },
     "mac": {
       "target": [
@@ -62,7 +61,6 @@
           "arch": ["universal"]
         }
       ],
-      "icon": "assets/icon.icns",
       "category": "public.app-category.utilities",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
@@ -80,7 +78,6 @@
     },
     "dmg": {
       "title": "${productName} ${version}",
-      "icon": "assets/icon.icns",
       "contents": [
         {
           "x": 130,

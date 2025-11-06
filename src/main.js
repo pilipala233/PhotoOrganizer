@@ -20,8 +20,15 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   createWindow();
+
+  // 预热 exiftool，避免首次使用时卡顿
+  try {
+    await exiftool.version();
+  } catch (error) {
+    // 预热失败不影响使用
+  }
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -58,10 +65,13 @@ ipcMain.handle('select-output-folder', async () => {
 
   const selectedPath = result.filePaths[0];
 
-  // 检查文件夹是否为空
+  // 检查文件夹是否为空（忽略隐藏文件）
   try {
     const files = await fs.readdir(selectedPath);
-    if (files.length > 0) {
+    // 过滤掉隐藏文件（以.开头的文件）
+    const visibleFiles = files.filter(file => !file.startsWith('.'));
+
+    if (visibleFiles.length > 0) {
       return {
         success: false,
         path: null,
@@ -91,6 +101,25 @@ ipcMain.handle('scan-folder', async (event, folderPath) => {
 // 整理文件
 ipcMain.handle('organize-files', async (event, { sourcePath, outputPath, sortMode, dateMode }) => {
   try {
+    // 检查输出文件夹是否为空（忽略隐藏文件）
+    try {
+      const outputFiles = await fs.readdir(outputPath);
+      // 过滤掉隐藏文件（以.开头的文件）
+      const visibleFiles = outputFiles.filter(file => !file.startsWith('.'));
+
+      if (visibleFiles.length > 0) {
+        return {
+          success: false,
+          error: '目标文件夹不为空！\n\n为避免文件混乱，请选择一个空文件夹或新建一个文件夹。'
+        };
+      }
+    } catch (error) {
+      return {
+        success: false,
+        error: '无法读取输出文件夹：' + error.message
+      };
+    }
+
     const files = await getAllFiles(sourcePath);
     const results = {
       processed: 0,
@@ -170,6 +199,11 @@ async function getAllFiles(dirPath, arrayOfFiles = []) {
   const files = await fs.readdir(dirPath, { withFileTypes: true });
 
   for (const file of files) {
+    // 跳过所有隐藏文件和文件夹（以.开头）
+    if (file.name.startsWith('.')) {
+      continue;
+    }
+
     const fullPath = path.join(dirPath, file.name);
 
     if (file.isDirectory()) {
@@ -269,6 +303,7 @@ async function processFile(filePath, outputPath, sortMode, dateMode) {
     counter++;
   }
 
+  // 复制文件
   await fs.copyFile(filePath, targetPath);
 
   return {

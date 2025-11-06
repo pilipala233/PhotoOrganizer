@@ -22,6 +22,14 @@
           <input type="text" id="outputPath" readonly placeholder="点击选择整理后的输出位置">
           <button id="selectOutputBtn" class="btn btn-primary">选择文件夹</button>
         </div>
+
+        <div class="info-box">
+          <p><strong>📌 重要说明：</strong></p>
+          <ul>
+            <li>输出文件夹必须为空（系统隐藏文件如 .DS_Store 会自动忽略）</li>
+            <li>所有以点开头的隐藏文件和文件夹（如 .git、.config 等）会被自动跳过，不参与整理</li>
+          </ul>
+        </div>
       </section>
 
       <!-- 排序模式选择 -->
