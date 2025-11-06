@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photo Organizer - 照片整理工具</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <main>
+      <!-- 文件夹选择区域 -->
+      <section class="folder-selection">
+        <div class="folder-input">
+          <label>源文件夹：</label>
+          <input type="text" id="sourcePath" readonly placeholder="点击选择要整理的文件夹">
+          <button id="selectSourceBtn" class="btn btn-primary">选择文件夹</button>
+        </div>
+
+        <div class="folder-input">
+          <label>输出文件夹：</label>
+          <input type="text" id="outputPath" readonly placeholder="点击选择整理后的输出位置">
+          <button id="selectOutputBtn" class="btn btn-primary">选择文件夹</button>
+        </div>
+      </section>
+
+      <!-- 排序模式选择 -->
+      <section class="sort-mode">
+        <h3>排序方式：</h3>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="sortMode" value="year-month" checked>
+            <span>按年月排序</span>
+            <small>例如：2024年/10月/</small>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="sortMode" value="year-month-day">
+            <span>按年月日排序</span>
+            <small>例如：2024年/10月/11日/</small>
+          </label>
+        </div>
+      </section>
+
+      <!-- 日期来源模式 -->
+      <section class="date-mode">
+        <h3>日期来源：</h3>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="dateMode" value="exif-only" checked>
+            <span>仅使用EXIF日期</span>
+            <small>只整理有EXIF元数据的文件，无EXIF的跳过</small>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="dateMode" value="exif-fallback">
+            <span>EXIF优先，回退到文件创建日期</span>
+            <small>优先EXIF，无EXIF时使用文件创建时间，确保所有文件都能整理</small>
+          </label>
+        </div>
+      </section>
+
+      <!-- 开始按钮 -->
+      <section class="action-section">
+        <button id="startBtn" class="btn btn-large btn-success" disabled>开始整理</button>
+      </section>
+
+      <!-- 进度显示 -->
+      <section class="progress-section" id="progressSection" style="display: none;">
+        <h3>整理进度</h3>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p class="progress-text" id="progressText">准备中...</p>
+      </section>
+
+      <!-- 结果显示 -->
+      <section class="results-section" id="resultsSection" style="display: none;">
+        <h3>整理完成</h3>
+        <div class="stats">
+          <div class="stat-item">
+            <span class="stat-label">已处理：</span>
+            <span class="stat-value" id="processedCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">已复制：</span>
+            <span class="stat-value" id="copiedCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">已跳过：</span>
+            <span class="stat-value" id="skippedCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">非媒体文件：</span>
+            <span class="stat-value" id="nonMediaCount">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 非媒体文件列表 -->
+      <section class="non-media-section" id="nonMediaSection" style="display: none;">
+        <h3>非媒体文件列表</h3>
+        <div class="table-wrapper">
+          <table id="nonMediaTable">
+            <thead>
+              <tr>
+                <th>文件名</th>
+                <th>文件类型</th>
+                <th>日期</th>
+                <th>原路径</th>
+                <th>目标路径</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody id="nonMediaTableBody">
+              <!-- 动态填充 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 无EXIF文件列表 -->
+      <section class="no-exif-section" id="noExifSection" style="display: none;">
+        <h3>无EXIF日期信息的文件列表（已跳过）</h3>
+        <div class="table-wrapper">
+          <table id="noExifTable">
+            <thead>
+              <tr>
+                <th>文件名</th>
+                <th>文件类型</th>
+                <th>原路径</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody id="noExifTableBody">
+              <!-- 动态填充 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 使用文件创建时间的文件列表 -->
+      <section class="fallback-section" id="fallbackSection" style="display: none;">
+        <h3>使用文件创建时间的文件列表</h3>
+        <div class="table-wrapper">
+          <table id="fallbackTable">
+            <thead>
+              <tr>
+                <th>文件名</th>
+                <th>文件类型</th>
+                <th>日期</th>
+                <th>原路径</th>
+                <th>目标路径</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody id="fallbackTableBody">
+              <!-- 动态填充 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 错误列表 -->
+      <section class="error-section" id="errorSection" style="display: none;">
+        <h3>处理错误</h3>
+        <div class="error-list" id="errorList">
+          <!-- 动态填充 -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
